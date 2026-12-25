@@ -362,7 +362,9 @@ document.addEventListener('click', e => {
 });
 
 // ---------- start ----------
-if (!CAN_CAL) { $('cal').hidden = true; $('calfaq').remove(); }
+// index.html describes the plain public version. These lines add what this copy can also do.
+if (CAN_CAL) { $('cal').hidden = false; $('calfaq').hidden = false; $('calfaq').open = true; }
+if (window.claude?.use) $('savefaq').textContent = 'Only you. When you are signed in they are saved to your private space. Otherwise they stay in this browser.';
 $('places').innerHTML = Places.LIST.map(p => `<option value="${esc(p.name)}">`).join('');
 let tick = now();
 function mark(t) { document.querySelectorAll('#steps li[data-s]').forEach(li => li.classList.toggle('now', t >= +li.dataset.s && t < +li.dataset.e)); }

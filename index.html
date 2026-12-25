@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Crosstown day planner</title>
-<meta name="claude:search" content="Crosstown is a day planner for people who get around New York by foot, subway, bike or taxi. You type tasks with a length, place and priority, connect Google Calendar, and it works out the best order with travel time included. It shows a timeline beside a map of the route, in white, water blue and signal red. Also called a route planner, daily scheduler, errand optimizer or time blocking tool.">
+<meta name="claude:search" content="Crosstown is a day planner for people who get around New York by foot, subway, bike or taxi. You type tasks with a length, place and priority, and it works out the best order with travel time included. It shows a timeline beside a map of the route, in white, water blue and signal red. Also called a route planner, daily scheduler, errand optimizer or time blocking tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Crosstown puts your tasks in the best order for a day in New York, around your calendar, with travel time included.">
+<meta name="description" content="Crosstown puts your tasks in the best order for a day in New York, with travel time included.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -14,7 +14,7 @@
 <header>
   <a class="brand" href="#top" aria-label="Crosstown, top of page"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 23V14h18V5"/><circle cx="5" cy="23" r="3.4"/><circle cx="23" cy="5" r="3.4"/></svg>Crosstown</a>
   <nav><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
-  <button id="cal" class="plain">Connect calendar</button>
+  <button id="cal" class="plain" hidden>Connect calendar</button>
   <button id="prefs" class="plain">Settings</button>
   <claude-share></claude-share>
 </header>
@@ -51,7 +51,7 @@
       <div id="bars"></div>
     </div>
     <dl>
-      <div><dt>Time</dt><dd>Calendar events stay where they are. Tasks fit around them, inside your day and any time limits you set.</dd></div>
+      <div><dt>Time</dt><dd>Appointments with a set time stay where they are. Other tasks fit around them, inside your day and any time limits you set.</dd></div>
       <div><dt>Location</dt><dd>Every trip is counted door to door, by foot, subway, bike or taxi. Nearby stops are done together.</dd></div>
       <div><dt>Priority</dt><dd>High priority tasks are placed first and earlier in the day. When a day is too full, low priority tasks are the ones left out.</dd></div>
     </dl>
@@ -60,9 +60,9 @@
   <section class="faq" id="questions">
     <h2>Questions</h2>
     <div>
-      <details open id="calfaq"><summary>What happens with my calendar?</summary><p>Crosstown reads the events on your main Google Calendar for the day you are planning. It adds, moves or removes only the tasks it planned, and only after you see the list and confirm.</p></details>
+      <details id="calfaq" hidden><summary>What happens with my calendar?</summary><p>Crosstown reads the events on your main Google Calendar for the day you are planning. It adds, moves or removes only the tasks it planned, and only after you see the list and confirm.</p></details>
       <details><summary>How accurate are the travel times?</summary><p>They are estimates based on distance, how you travel and the time of day. They do not use live train or traffic information, so each trip links to directions, and you can add a cushion in Settings.</p></details>
-      <details><summary>Who can see my tasks?</summary><p>Only you. When you are signed in they are saved to your private space. Otherwise they stay in this browser.</p></details>
+      <details><summary>Who can see my tasks?</summary><p id="savefaq">Only you. They are saved in this browser, so they do not appear on your other devices.</p></details>
       <details><summary>What if everything does not fit?</summary><p>The tasks that did not fit are listed under your plan with the reason, and you can move them to the next day.</p></details>
       <details><summary>Which cities does it cover?</summary><p>New York, including all five boroughs, plus nearby places such as Hoboken, Jersey City and Newark. Street addresses work in Manhattan. Elsewhere, use the neighborhood.</p></details>
     </div>
