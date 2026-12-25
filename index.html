@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crosstown day planner</title>
+<meta name="claude:search" content="Crosstown is a day planner for people who get around New York by foot, subway, bike or taxi. You type tasks with a length, place and priority, connect Google Calendar, and it works out the best order with travel time included. It shows a timeline beside a map of the route, in white, water blue and signal red. Also called a route planner, daily scheduler, errand optimizer or time blocking tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Crosstown puts your tasks in the best order for a day in New York, around your calendar, with travel time included.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#top" aria-label="Crosstown, top of page"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 23V14h18V5"/><circle cx="5" cy="23" r="3.4"/><circle cx="23" cy="5" r="3.4"/></svg>Crosstown</a>
+  <nav><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
+  <button id="cal" class="plain">Connect calendar</button>
+  <button id="prefs" class="plain">Settings</button>
+  <claude-share></claude-share>
+</header>
+
+<main id="top">
+  <section class="head">
+    <div><h1 id="title">Your day, in the best order.</h1><p id="summary" aria-live="polite"></p></div>
+    <div class="days" id="days">
+      <button id="prev" class="icon" aria-label="Previous day"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+      <input type="date" id="date" aria-label="Day to plan">
+      <button id="next" class="icon" aria-label="Next day"><svg viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6"/></svg></button>
+    </div>
+    <button id="begin" class="main">Plan my own day</button>
+  </section>
+
+  <div class="work">
+    <section class="add">
+      <form id="quick" autocomplete="off">
+        <label for="line">Add a task</label>
+        <div class="field"><input id="line" placeholder="Gym in SoHo, 1 hour" enterkeyhint="done"><button class="main">Add</button></div>
+        <p id="read" aria-live="polite"></p>
+      </form>
+      <button id="detail" class="link">Add with details</button>
+    </section>
+    <section class="list" aria-label="Tasks"><div id="tasks"></div></section>
+    <section class="plan" aria-label="Plan"><div id="notes"></div><ol id="steps"></ol><div id="after"></div></section>
+    <section class="map" aria-label="Map of the day"><canvas id="ground" aria-hidden="true"></canvas><svg id="map" role="img" aria-label="Map of the day's stops"></svg><div class="zoom"><button id="m-in" class="icon" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button id="m-out" class="icon" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button id="m-fit" class="icon" aria-label="Show the whole day" hidden><svg viewBox="0 0 20 20"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/></svg></button></div><p>Lines show the order, not exact routes. Map: NYC Open Data</p></section>
+  </div>
+
+  <section class="how" id="how">
+    <div>
+      <h2>Less of the day spent getting there</h2>
+      <p>Crosstown compares the possible orders for your day and keeps the one that gets the important things done with the least travel.</p>
+      <div id="bars"></div>
+    </div>
+    <dl>
+      <div><dt>Time</dt><dd>Calendar events stay where they are. Tasks fit around them, inside your day and any time limits you set.</dd></div>
+      <div><dt>Location</dt><dd>Every trip is counted door to door, by foot, subway, bike or taxi. Nearby stops are done together.</dd></div>
+      <div><dt>Priority</dt><dd>High priority tasks are placed first and earlier in the day. When a day is too full, low priority tasks are the ones left out.</dd></div>
+    </dl>
+  </section>
+
+  <section class="faq" id="questions">
+    <h2>Questions</h2>
+    <div>
+      <details open id="calfaq"><summary>What happens with my calendar?</summary><p>Crosstown reads the events on your main Google Calendar for the day you are planning. It adds, moves or removes only the tasks it planned, and only after you see the list and confirm.</p></details>
+      <details><summary>How accurate are the travel times?</summary><p>They are estimates based on distance, how you travel and the time of day. They do not use live train or traffic information, so each trip links to directions, and you can add a cushion in Settings.</p></details>
+      <details><summary>Who can see my tasks?</summary><p>Only you. When you are signed in they are saved to your private space. Otherwise they stay in this browser.</p></details>
+      <details><summary>What if everything does not fit?</summary><p>The tasks that did not fit are listed under your plan with the reason, and you can move them to the next day.</p></details>
+      <details><summary>Which cities does it cover?</summary><p>New York, including all five boroughs, plus nearby places such as Hoboken, Jersey City and Newark. Street addresses work in Manhattan. Elsewhere, use the neighborhood.</p></details>
+    </div>
+  </section>
+</main>
+<footer><b>Crosstown</b><span>A day planner for New York.</span><a href="#top">Back to your day</a></footer>
+
+<dialog id="taskbox"><form method="dialog" id="taskform">
+  <h2 id="taskhead">Add a task</h2>
+  <label for="f-title">Task</label><input id="f-title" required maxlength="120">
+  <fieldset><legend>Priority</legend><div class="seg" id="f-pri"><label><input type="radio" name="pri" value="3" id="p3"><span>High</span></label><label><input type="radio" name="pri" value="2" id="p2"><span>Medium</span></label><label><input type="radio" name="pri" value="1" id="p1"><span>Low</span></label></div></fieldset>
+  <fieldset><legend>Where</legend><div class="seg" id="f-where"><label><input type="radio" name="where" value="any" id="w-any"><span>Anywhere</span></label><label><input type="radio" name="where" value="home" id="w-home"><span>Home</span></label><label><input type="radio" name="where" value="place" id="w-place"><span>A place</span></label></div></fieldset>
+  <div id="f-placebox"><label for="f-place">Address or neighborhood</label><input id="f-place" list="places"><p class="hint" id="f-found"></p></div>
+  <div class="two"><div><label for="f-min">Minutes needed</label><input id="f-min" type="number" min="5" max="720" step="5" required></div><div><label for="f-date">Day</label><input id="f-date" type="date" required></div></div>
+  <fieldset><legend>When</legend><div class="seg" id="f-when"><label><input type="radio" name="when" value="flex" id="t-flex"><span>Best time</span></label><label><input type="radio" name="when" value="fixed" id="t-fixed"><span>Set time</span></label></div></fieldset>
+  <div class="two" id="f-flex"><div><label for="f-from">Not before</label><input id="f-from" type="time"></div><div><label for="f-to">Finish by</label><input id="f-to" type="time"></div></div>
+  <div id="f-fixed"><label for="f-at">Starts at</label><input id="f-at" type="time"></div>
+  <p class="error" id="f-error" role="alert"></p>
+  <div class="actions"><button type="button" id="f-delete" class="link">Delete task</button><button type="button" class="plain" data-close>Cancel</button><button class="main" id="f-save">Add</button></div>
+</form></dialog>
+
+<dialog id="prefbox"><form method="dialog" id="prefform">
+  <h2 id="prefhead">Settings</h2>
+  <label for="s-home">Where your day starts</label><input id="s-home" list="places" placeholder="Address or neighborhood"><p class="hint" id="s-found"></p>
+  <label class="check"><input type="checkbox" id="s-back"> End the day there too</label>
+  <div class="two"><div><label for="s-start">Start</label><input id="s-start" type="time" required></div><div><label for="s-end">End</label><input id="s-end" type="time" required></div></div>
+  <fieldset><legend>Ways to get around</legend><div class="checks"><label class="check"><input type="checkbox" id="s-subway"> Subway and bus</label><label class="check"><input type="checkbox" id="s-bike"> Bike</label><label class="check"><input type="checkbox" id="s-taxi"> Taxi, when it saves time</label></div></fieldset>
+  <div class="two"><div><label for="s-walk">Longest walk</label><select id="s-walk"><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option></select></div><div><label for="s-cushion">Extra time per trip</label><select id="s-cushion"><option value="0">None</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></div></div>
+  <label class="check"><input type="checkbox" id="s-lunch"> Keep 45 minutes for lunch</label>
+  <p class="error" id="s-error" role="alert"></p>
+  <div class="actions"><button type="button" class="plain" data-close>Cancel</button><button class="main" id="s-save">Save</button></div>
+</form></dialog>
+
+<dialog id="eventbox"><form method="dialog" id="eventform">
+  <h2 id="e-title"></h2><p id="e-time"></p>
+  <label class="check"><input type="checkbox" id="e-use"> Plan around this event</label>
+  <label for="e-place">Address or neighborhood</label><input id="e-place" list="places"><p class="hint" id="e-found"></p>
+  <p class="hint">This changes your plan only, not your calendar.</p>
+  <div class="actions"><button type="button" class="plain" data-close>Cancel</button><button class="main">Save</button></div>
+</form></dialog>
+
+<dialog id="calbox"><form method="dialog">
+  <h2 id="c-head"></h2><div id="c-body"></div>
+  <div class="actions"><button type="button" class="link" id="c-off">Disconnect</button><button type="button" class="plain" data-close>Close</button><button type="button" class="main" id="c-go"></button></div>
+</form></dialog>
+<datalist id="places"></datalist>
+<div id="toast" role="status"></div>
+
+<script src="places.js"></script>
+<script src="planner.js"></script>
+<script src="mapdata.js"></script>
+<script src="map.js"></script>
+<script src="config.js"></script>
+<script src="google.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
